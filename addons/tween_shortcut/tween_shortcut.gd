@@ -178,14 +178,11 @@ func insert_shortcut(transition_name:String, ease_name:String, symbol: String, l
 
 
 func update_code_edits(script_editor:ScriptEditor) -> void:
+	if script_editor.get_current_editor() == null:
+		return
+	var control:Control = script_editor.get_current_editor().get_base_editor()
+	if control is not CodeEdit:return
+	var code_edit:CodeEdit = control
 	
-	##開いたコードごとに独立したノードです
-	## 未公開のクラス ScriptTextEditor
-	for script_text_editor:Node in script_editor.find_children("*ScriptTextEditor*", "", true, false):
-		#script_text_editor.print_tree_pretty()
-		var code_edit:CodeEdit = script_text_editor.find_child("*CodeEdit*",true,false)
-		
-		if code_edit == null:continue
-		
-		if not code_edit.symbol_hovered.is_connected(_on_symbol_hovered):
-			code_edit.symbol_hovered.connect(_on_symbol_hovered.bind(code_edit))
+	if not code_edit.symbol_hovered.is_connected(_on_symbol_hovered):
+		code_edit.symbol_hovered.connect(_on_symbol_hovered.bind(code_edit))
