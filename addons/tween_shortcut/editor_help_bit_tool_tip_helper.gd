@@ -15,10 +15,10 @@ func _init(_tooltip:PopupPanel = null) -> void:
 	tooltip = _tooltip
 	
 	if tooltip.has_meta(&"_triggered___helper"):
-		panel = get_meta(&"_triggered___helper___panel")
-		editor_help_bit = get_meta(&"_triggered___helper___editor_help_bit")
-		title_label = get_meta(&"_triggered___helper___title_label")
-		text_label = get_meta(&"_triggered___helper___text_label")
+		panel = tooltip.get_meta(&"_triggered___helper___panel")
+		editor_help_bit = tooltip.get_meta(&"_triggered___helper___editor_help_bit")
+		title_label = tooltip.get_meta(&"_triggered___helper___title_label")
+		text_label = tooltip.get_meta(&"_triggered___helper___text_label")
 		return
 	tooltip.set_meta(&"_triggered___helper", true)
 	
