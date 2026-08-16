@@ -44,33 +44,20 @@ var curve_texture_cache:Dictionary[Tween.TransitionType, Dictionary]
 func _on_symbol_hovered(symbol: String, line: int, _column: int, code_edit:CodeEdit) -> void:
 	if code_edit == null:return
 	
-	##godot4.7 から1フレーム後にtooltipが出現するように変わってたので待つ
-	await get_tree().process_frame
-	
 	##表示時のみノードが生成されるのでホバーごとにトリガー
 	##ツールチップを取得
-	## 未公開のクラス EditorHelpBitTooltip
-	var tooltip:PopupPanel = code_edit.find_child("*EditorHelpBitTooltip*", false, false)
-	#code_edit.print_tree_pretty()
-	if tooltip == null:return
-	if tooltip.has_meta(&"_triggered"):return
-	tooltip.set_meta(&"_triggered", true)
+	var tooltip_node:PopupPanel = code_edit.find_child("*EditorHelpBitTooltip*", false, false)
+	if tooltip_node == null:return
 	
+	const EditorHelpBitToolTipHelper = preload("uid://dnnm8w4531w3c")
+	var tooltip_helper:EditorHelpBitToolTipHelper = EditorHelpBitToolTipHelper.new(tooltip_node)
 	
-	##背景としてのみの役割
-	var _panel:Panel = tooltip.find_child("*Panel*", false, false)
-	
-	## 未公開のクラス EditorHelpBit
-	##これが内容
-	## 子ノードに RichTextLabelが0個以上
-	var editor_help_bit:Control = tooltip.find_child("*EditorHelpBit*", false, false)
-	
-	var title_label:RichTextLabel = editor_help_bit.get_child(0)
-	var _text_label:RichTextLabel = editor_help_bit.get_child(1)
+	if tooltip_helper.tooltip.has_meta(&"_triggered___plugin_tween_shortcut"):return
+	tooltip_helper.tooltip.set_meta(&"_triggered___plugin_tween_shortcut", true)
 	
 	
 	##SymbolType symbol_name: Type = variant
-	var title_text:String = title_label.get_parsed_text()
+	var title_text:String = tooltip_helper.title_label.get_parsed_text()
 	
 	
 	if ":" in title_text:## property
@@ -91,13 +78,13 @@ func _on_symbol_hovered(symbol: String, line: int, _column: int, code_edit:CodeE
 	var tween_shortcut_container:TweenShortcutContainer = TWEEN_SHORTCUT_CONTAINER.instantiate()
 	tween_shortcut_container.curve_texture_cache = curve_texture_cache
 	tween_shortcut_container.instanced = true
-	tween_shortcut_container.tooltip = tooltip
+	tween_shortcut_container.tooltip = tooltip_helper.tooltip
 	
-	editor_help_bit.add_child(tween_shortcut_container, true)
+	tooltip_helper.editor_help_bit.add_child(tween_shortcut_container, true)
 	
 	tween_shortcut_container.shortcut.connect(insert_shortcut.bind(symbol, line, code_edit))
 	
-	tween_shortcut_container.tree_exited.connect(tooltip.reset_size)
+	tween_shortcut_container.tree_exited.connect(tooltip_helper.tooltip.reset_size)
 
 
 ##グラフを選択した後にコードに挿入するやつ
