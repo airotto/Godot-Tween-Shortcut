@@ -21,10 +21,8 @@ https://github.com/user-attachments/assets/5f6b8d64-48d1-424b-b79a-c273585d60b2
 - PREVIEW_SIZE
   - Preview size.
 
-## 
-Supported Versions (Previous versions are available on the branch):
+## Versions Verified to Work (Previous versions are available on the branch):
 - 4.7
-- 4.6.3
-- 4.6.2
+- 4.6
 
 Since it relies on undocumented internal nodes, it may stop working after an update.
