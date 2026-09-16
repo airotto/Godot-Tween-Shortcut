@@ -1,5 +1,3 @@
-[Japanese/日本語](README.ja.md)
-
 # Godot Tween Shortcut
 
 ## Features of this plugin:
