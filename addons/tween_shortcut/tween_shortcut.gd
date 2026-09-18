@@ -1,6 +1,10 @@
 @tool
 extends EditorPlugin
 
+const Setting = preload("uid://chqvlujmw2wi0")
+var setting:Setting
+
+
 func _enable_plugin() -> void:
 	# Add autoloads here.
 	pass
@@ -14,8 +18,8 @@ func _disable_plugin() -> void:
 func _enter_tree() -> void:
 	# Initialization of the plugin goes here.
 	pass
+	setting = Setting.new("tween_shortcut", self)
 	initialized()
-
 
 
 func _exit_tree() -> void:
@@ -38,10 +42,10 @@ func initialized() -> void:
 
 var curve_texture_cache:Dictionary[Tween.TransitionType, Dictionary]
 
+const EditorHelpBitToolTipHelper = preload("uid://dnnm8w4531w3c")
 
 
-##ツールチップに　tween　の奴を追加するのがこの関数です
-func _on_symbol_hovered(symbol: String, line: int, _column: int, code_edit:CodeEdit) -> void:
+func _on_symbol_hovered(symbol: String, line: int, column: int, code_edit:CodeEdit) -> void:
 	if code_edit == null:return
 	
 	##表示時のみノードが生成されるのでホバーごとにトリガー
@@ -49,7 +53,7 @@ func _on_symbol_hovered(symbol: String, line: int, _column: int, code_edit:CodeE
 	var tooltip_node:PopupPanel = code_edit.find_child("*EditorHelpBitTooltip*", false, false)
 	if tooltip_node == null:return
 	
-	const EditorHelpBitToolTipHelper = preload("uid://dnnm8w4531w3c")
+	
 	var tooltip_helper:EditorHelpBitToolTipHelper = EditorHelpBitToolTipHelper.new(tooltip_node)
 	
 	if tooltip_helper.tooltip.has_meta(&"_triggered___plugin_tween_shortcut"):return
@@ -69,26 +73,25 @@ func _on_symbol_hovered(symbol: String, line: int, _column: int, code_edit:CodeE
 	#print(type_name)
 	if not type_name == "Tween":return
 	
-	#######################
-	#######################
-	#######################
+	_trigger(symbol, line, column, code_edit, tooltip_helper)
+
+
+func _trigger(symbol: String, line: int, _column: int, code_edit:CodeEdit, tooltip_helper:EditorHelpBitToolTipHelper) -> void:
 	
 	const TweenShortcutContainer = preload("uid://2b882ev7milk")
-	const TWEEN_SHORTCUT_CONTAINER = preload("uid://x6aiyg6l6t6n")
-	var tween_shortcut_container:TweenShortcutContainer = TWEEN_SHORTCUT_CONTAINER.instantiate()
+	var tween_shortcut_container:TweenShortcutContainer = (load("uid://x6aiyg6l6t6n") as PackedScene).instantiate()
 	tween_shortcut_container.curve_texture_cache = curve_texture_cache
-	tween_shortcut_container.instanced = true
-	tween_shortcut_container.tooltip = tooltip_helper.tooltip
+	tween_shortcut_container.setting = setting
 	
 	tooltip_helper.editor_help_bit.add_child(tween_shortcut_container, true)
 	
-	tween_shortcut_container.shortcut.connect(insert_shortcut.bind(symbol, line, code_edit))
+	tween_shortcut_container.shortcut.connect(_insert_shortcut.bind(symbol, line, code_edit))
 	
 	tween_shortcut_container.tree_exited.connect(tooltip_helper.tooltip.reset_size)
 
 
 ##グラフを選択した後にコードに挿入するやつ
-func insert_shortcut(transition_name:String, ease_name:String, symbol: String, line:int, code_edit:CodeEdit) -> void:
+func _insert_shortcut(transition_name:String, ease_name:String, symbol: String, line:int, code_edit:CodeEdit) -> void:
 	code_edit.begin_complex_operation()
 	
 	code_edit.set_caret_line(line)

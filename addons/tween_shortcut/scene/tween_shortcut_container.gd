@@ -1,12 +1,11 @@
 @tool
 extends PanelContainer
 
+const Setting = preload("uid://chqvlujmw2wi0")
+var setting:Setting
 
-##シーン編集時にreadyを動かしたくないので
-var instanced:bool = false
 ##キャッシュ
 var curve_texture_cache:Dictionary[Tween.TransitionType, Dictionary]
-var tooltip:PopupPanel
 
 @onready var grid_container: GridContainer = %GridContainer
 @onready var ease_select_container: HBoxContainer = %EaseSelectContainer
@@ -46,7 +45,10 @@ const EASE_TYPE_NAME_MAP:Dictionary[Tween.EaseType, String] = {
 
 
 func _ready() -> void:
-	if not instanced:return
+	if owner or EditorInterface.get_edited_scene_root() == self:
+		return
+	
+	preview_container.set_preview_size(setting.get_setting_preview_size())
 	
 	ease_select_container.hide()
 	
@@ -108,7 +110,7 @@ func _on_graph_panel_mouse_entered(graph_panel:GraphPanel) -> void:
 
 
 func create_graph_panel(_transition_type:Tween.TransitionType) -> void:
-	var graph_panel:GraphPanel = GraphPanel.new(_transition_type, curve_texture_cache)
+	var graph_panel:GraphPanel = GraphPanel.new(_transition_type, curve_texture_cache, setting)
 	grid_container.add_child(graph_panel)
 	
 	graph_panel.mouse_entered.connect(_on_graph_panel_mouse_entered.bind(graph_panel))

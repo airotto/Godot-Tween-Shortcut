@@ -1,8 +1,8 @@
 extends PanelContainer
 
 
-@export var PIXEL_SIZE:int = 64
-@export var GRAPH_SIZE := Vector2(90, 100)
+const Setting = preload("uid://chqvlujmw2wi0")
+var _setting:Setting
 
 
 const EaseButton = preload("uid://dps8vg50yh6xw")
@@ -18,9 +18,10 @@ func get_transition_type() -> Tween.TransitionType:
 
 
 
-func _init(transition_type:Tween.TransitionType, _curve_texture_cache:Dictionary) -> void:
+func _init(transition_type:Tween.TransitionType, _curve_texture_cache:Dictionary, p_setting:Setting) -> void:
 	_transition_type = transition_type
 	curve_texture_cache = _curve_texture_cache
+	_setting = p_setting
 	
 	var stylebox := StyleBoxFlat.new()
 	stylebox.bg_color = Color(1, 1, 1, 0.1)
@@ -59,6 +60,7 @@ func unselect_graph() -> void:
 
 
 func create_graph(parent:Control, __transition_type:Tween.TransitionType, _ease_type:Tween.EaseType) -> void:
+	var GRAPH_SIZE:Vector2 = _setting.get_setting_graph_size()
 	var curve_texture: CurveTexture
 	
 	if curve_texture_cache.has(__transition_type):
@@ -97,6 +99,7 @@ func create_graph(parent:Control, __transition_type:Tween.TransitionType, _ease_
 
 
 func create_curve_texture(__transition_type:Tween.TransitionType, _ease_type:Tween.EaseType) -> CurveTexture:
+	var PIXEL_SIZE:int = _setting.get_setting_graph_pixel_size()
 	
 	
 	var points:Array[float]

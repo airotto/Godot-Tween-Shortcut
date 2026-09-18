@@ -1,9 +1,6 @@
 @tool
 extends PanelContainer
 
-@export var PREVIEW_SIZE:Vector2 = Vector2.ONE * 200
-
-
 
 @onready var type_select_container: VBoxContainer = $VBoxContainer/TypeSelectContainer
 @onready var type_control_container: PanelContainer = %TypeControlContainer
@@ -13,20 +10,23 @@ var button_group := ButtonGroup.new()
 
 
 func _ready() -> void:
-	if not $"../..".instanced:return
+	if $"../..".owner or EditorInterface.get_edited_scene_root() == $"../..":
+		return
 	
 	var stylebox := StyleBoxFlat.new()
 	stylebox.bg_color = Color(1, 1, 1, 0.1)
 	stylebox.set_corner_radius_all(5)
 	type_control_container.add_theme_stylebox_override(&"panel", stylebox)
 	
-	preview.custom_minimum_size = PREVIEW_SIZE
 	
 	preview.material = ShaderMaterial.new()
 	create_type(get_theme_icon(&"ToolMove", &"EditorIcons"), "Move", preload("uid://4ue0l4kul2fu"), true)
 	create_type(get_theme_icon(&"ToolRotate", &"EditorIcons"), "Position", preload("uid://b4ix0rv64onu6"))
 	create_type(get_theme_icon(&"ToolScale", &"EditorIcons"), "Scale", preload("uid://cyee3qbm4fxju"))
 	
+
+func set_preview_size(_size:Vector2) -> void:
+	preview.custom_minimum_size = _size
 
 func type_next() -> void:
 	var button_count:int = type_select_container.get_child_count()
@@ -63,9 +63,7 @@ func create_type(icon:Texture2D, mode_name:String, shader:Shader, press:bool = f
 	button.toggle_mode = true
 	button.button_group = button_group
 	button.icon = icon
-	button.tooltip_text = "Preview mode : "
-	button.tooltip_text += mode_name
-	button.tooltip_text += "\nCan be switched using the wheel"
+	button.tooltip_text = "Preview mode : %s\nCan be switched using the wheel" % mode_name
 	
 	button.pressed.connect(_on_type_button_pressed.bind(shader))
 	
