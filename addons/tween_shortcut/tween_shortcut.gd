@@ -55,7 +55,8 @@ func _on_symbol_hovered(symbol: String, line: int, column: int, code_edit:CodeEd
 	
 	
 	var tooltip_helper:EditorHelpBitToolTipHelper = EditorHelpBitToolTipHelper.new(tooltip_node)
-	
+	if not tooltip_helper.editor_help_bit:
+		return
 	if tooltip_helper.tooltip.has_meta(&"_triggered___plugin_tween_shortcut"):return
 	tooltip_helper.tooltip.set_meta(&"_triggered___plugin_tween_shortcut", true)
 	
@@ -173,6 +174,6 @@ func update_code_edits(script_editor:ScriptEditor) -> void:
 	var control:Control = script_editor.get_current_editor().get_base_editor()
 	if control is not CodeEdit:return
 	var code_edit:CodeEdit = control
-	
+	code_edit.symbol_tooltip_on_hover = true
 	if not code_edit.symbol_hovered.is_connected(_on_symbol_hovered):
 		code_edit.symbol_hovered.connect(_on_symbol_hovered.bind(code_edit))
